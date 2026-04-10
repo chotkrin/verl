@@ -558,7 +558,12 @@ class ActorRolloutRefWorker(Worker, DistProfilerExtension):
             self.rollout, self.rollout_sharding_manager = self._build_rollout(trust_remote_code=self.config.model.get("trust_remote_code", False))
 
         if self._is_ref:
-            local_path = copy_to_local(self.config.model.path, use_shm=use_shm)
+            ref_path = self.config.ref.get("model_path", self.config.model.path)
+            
+            print(f"[Customized] Loading Ref Model from: {ref_path}")
+                
+            local_path = copy_to_local(ref_path, use_shm=use_shm)
+            # local_path = copy_to_local(self.config.model.path, use_shm=use_shm)
             self.ref_module_fsdp = self._build_model_optimizer(
                 model_path=local_path,
                 fsdp_config=self.config.ref.fsdp_config,
